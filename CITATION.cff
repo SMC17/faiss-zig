@@ -4,10 +4,7 @@ type: software
 title: "faiss-zig: Pure-Zig vector similarity search"
 abstract: "Flat + HNSW + IVFFlat + IVFPQ index families. SIMD distance loops via @Vector, multi-thread searchBatch. 16.94x memory compression on IVFPQ. AGPL-3.0."
 authors:
-  - family-names: Collins
-    given-names: Sean
-    email: sean@sunlitmoon.online
-    affiliation: independent
+  - name: SMC17
 url: "https://github.com/SMC17/faiss-zig"
 repository-code: "https://github.com/SMC17/faiss-zig"
 version: "0.7.0"
