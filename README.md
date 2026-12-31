@@ -39,17 +39,50 @@ pub fn main() !void {
     var idx = faiss.FlatIndex.init(alloc, 128, .l2_squared);
     defer idx.deinit();
 
-    var v: [128]f32 = undefined;
-    // ... fill v ...
-    _ = try idx.add(&v);
+    // Two stored vectors: all 0.5, and all 0.9.
+    var a: [128]f32 = @splat(0.5);
+    _ = try idx.add(&a);
+    var b: [128]f32 = @splat(0.9);
+    _ = try idx.add(&b);
 
-    var query: [128]f32 = undefined;
+    // Query all 0.6: 128 dims * (0.1)^2 = 1.28 from a, 11.52 from b.
+    var query: [128]f32 = @splat(0.6);
     const hits = try idx.search(alloc, &query, 10);
     defer alloc.free(hits);
 
     for (hits) |h| std.debug.print("id={d} score={d:.4}\n", .{ h.id, h.score });
 }
 ```
+
+That prints:
+
+```
+id=0 score=1.2800
+id=1 score=11.5200
+```
+
+## Use it in your project
+
+From a `zig init` project:
+
+```sh
+zig fetch --save https://github.com/SMC17/faiss-zig/archive/c529b4b74ec88a5db3d6856c60c7bd2751251745.tar.gz
+```
+
+In `build.zig`, after `exe` is defined:
+
+```zig
+const faiss = b.dependency("faiss_zig", .{ .target = target, .release = true });
+exe.root_module.addImport("faiss", faiss.module("faiss"));
+```
+
+Put the Quickstart in `src/main.zig` and run `zig build run`.
+
+Use `.release = true`, which builds the library with `ReleaseFast`. Don't pass `.optimize`: this `build.zig` sets `preferred_optimize_mode`, so the build prints `error: invalid option: -Doptimize`, carries on, and compiles the library at `Debug` whatever mode you asked for.
+
+To pin the `v0.7.0` tag instead, use `.optimize = optimize`, which that tag accepts. Don't pin `v0.8.0`: it imports a `qsr-zig` folder that is not part of the package, so the build fails.
+
+`build.zig.zon` still says version `0.0.7`, so the fetched hash starts with `faiss_zig-0.0.7-`.
 
 ## Measure it yourself
 
